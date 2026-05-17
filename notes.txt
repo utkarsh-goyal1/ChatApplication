@@ -1,0 +1,224 @@
+1 - Socket.IO-> This is the main package for sockets(real time communication).
+2 - CORS -> CORS allows frontend and backend to talk to each other if they run on different origins.
+ex - Backend runs on localhost: 3000.
+     App runs on localhost:8081.
+Browser/security blocks requests unless backend allows them.
+
+Note-> Your computer is like a large apartment building (localhost).
+(i)-Backend running on localhost:3000
+    What it means: Your backend code is alive and listening for instructions inside Apartment 3000 of your computer.
+
+(ii)-App (Frontend) running on localhost:8081
+    What it means: Your frontend user interface is running inside Apartment 8081 of your computer.
+
+3 - HTTP defines:
+request format
+response format
+headers
+status codes
+methods
+
+--------------------------------------------------------------------------------------------------------------------------------------
+
+Socket.IO Backend Short Notes ---
+1. Install Packages ->
+npm install express socket.io cors
+Express → backend framework
+Socket.IO → realtime communication
+CORS → allows frontend-backend connection
+
+2. Create Express App ->
+const express = require("express");
+const app = express();
+
+Creates backend application.
+
+3. Create HTTP Server ->
+const http = require("http");
+const server = http.createServer(app);
+
+Socket.IO needs actual HTTP server because:
+socket starts with HTTP handshake
+then upgrades to WebSocket
+
+4. Attach Socket.IO ->
+const { Server } = require("socket.io");
+
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+  },
+});
+
+Attaches Socket.IO to HTTP server.
+
+5. Listen for Socket Connections ->
+io.on("connection", (socket) => {
+
+Runs whenever frontend connects.
+Each user gets unique socket object.
+
+6. Socket ID ->
+console.log(socket.id);
+Every connected user has unique socket ID.
+Useful for:
+
+chats
+calls
+online users
+
+7. Disconnect Event ->
+socket.on("disconnect", () => {
+
+Runs when:
+app closes
+internet disconnects
+user leaves
+
+8. Start Server ->
+server.listen(3000);
+Starts backend + socket server.
+
+We use:
+server.listen()
+NOT:
+app.listen()
+because Socket.IO is attached to HTTP server.
+
+Final Flow
+Frontend connects
+       ↓
+HTTP handshake
+       ↓
+WebSocket connection created
+       ↓
+connection event runs
+       ↓
+Realtime connection established
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+Frontend Socket Connection Short Notes
+1. Install Client Package->
+npm install socket.io-client
+
+Used to connect frontend with Socket.IO backend.
+
+2. Create Socket Connection->
+const socket = io("http://192.168.1.25:3000");
+
+Starts connection with backend server.
+
+Flow:
+
+HTTP handshake
+      ↓
+Connection upgraded to WebSocket
+      ↓
+Persistent realtime connection created
+
+3. Use useEffect->
+useEffect(() => {
+
+}, []);
+
+Used to connect socket when screen loads.
+
+4. Listen for Connect Event->
+socket.on("connect", () => {
+
+Runs when frontend successfully connects to backend.
+
+5. Socket ID
+console.log(socket.id);
+
+Every connected client gets unique socket ID.
+
+Used for:
+chats
+calls
+online users
+private messaging
+
+6. Listen for Disconnect->
+socket.on("disconnect", () => {
+
+Runs when:
+
+app closes
+internet disconnects
+backend stops
+
+7. Cleanup Function->
+return () => {
+   socket.disconnect();
+}
+
+Closes socket connection when component unmounts.
+
+Prevents:
+memory leaks
+duplicate connections
+
+----------------------------------------------------------------------------------------------------------------------------------------
+
+Note-> Why used ip address while socket connection on frontend?
+
+What Does localhost Mean?
+localhost means:
+“THIS device itself”
+
+Example 1 — Backend Running on Laptop
+Your backend is running on your laptop:
+localhost:3000
+Meaning:
+Port 3000 on laptop itself
+
+Example 2 — React Native App on Phone/Emulator
+When app runs on phone/emulator and you write:
+io("http://localhost:3000")
+the phone thinks:
+"Connect to port 3000 inside ME"
+NOT your laptop.
+Problem
+Your backend is NOT inside phone.
+It is inside laptop.
+So connection fails.
+
+Why IP Address Works-
+Your laptop has local WiFi network address.
+Example:
+192.168.1.25
+This address identifies your laptop on local network.
+Now when phone connects:
+io("http://192.168.1.25:3000")
+it means:
+"Connect to laptop running on this IP"
+Now phone can find backend.
+
+Visual Understanding
+Wrong ---
+Phone
+  ↓
+localhost:3000
+  ↓
+Looks inside phone
+  ↓
+No backend found
+
+Correct ---
+Phone
+  ↓
+192.168.1.25:3000
+  ↓
+Laptop backend found
+
+------------------------------------------------------------------------------------------------------------------------------------
+Important terms - 
+Events -> sending custom messages
+socket.on -> listening events
+socket.emit ->	sending to one socket
+io.emit -> sending to all users
+Mapping	linking userId → socket.id
+
+
